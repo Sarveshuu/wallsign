@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Digital Stamp Generator</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Press+Start+2P&family=Poppins:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    
+    <!-- html2canvas for Image Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --dark-bg: #111111;
+            --light-bg: #1e1e1e;
+            --glow-color: #00e5ff; /* Electric Blue */
+            --text-color: #f0f0f0;
+            --border-color: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        /* --- Header --- */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .header h1 {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(3rem, 10vw, 5rem);
+            color: var(--glow-color);
+            text-shadow: 0 0 15px var(--glow-color);
+            letter-spacing: 2px;
+        }
+        .header p { font-size: 1.1rem; color: #aaa; }
+
+        /* --- Stamp Creator --- */
+        .stamp-creator {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        .editor-panel, .preview-panel {
+            background: var(--light-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .editor-section { margin-bottom: 2rem; }
+        .editor-title { font-size: 1.2rem; font-weight: 700; color: var(--glow-color); margin-bottom: 1rem; }
+        
+        /* Form Inputs */
+        .text-input {
+            width: 100%; padding: 0.8rem 1rem; background: var(--dark-bg);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            color: var(--text-color); font-size: 1rem;
+        }
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.8rem;
+        }
+        .choice-card {
+            padding: 0.8rem; border-radius: 8px; border: 2px solid var(--border-color);
+            cursor: pointer; text-align: center; transition: all 0.2s ease;
+        }
+        .choice-card.active, .choice-card:hover { border-color: var(--glow-color); background: rgba(0, 229, 255, 0.1); }
+        .choice-card .symbol { font-size: 2rem; line-height: 1; }
+        .choice-card .text { font-size: 0.8rem; margin-top: 0.3rem; }
+
+        /* Preview Panel */
+        #stamp-preview-area { display: flex; justify-content: center; align-items: center; min-height: 250px; }
+        .stamp {
+            width: 250px; height: 180px; padding: 1.5rem;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: black;
+            transition: all 0.3s ease;
+        }
+        .stamp-symbol { font-size: 4rem; line-height: 1; }
+        .stamp-text { font-size: 1.5rem; font-weight: 700; word-break: break-word; }
+
+        /* Stamp Styles */
+        .style-bold { font-family: 'Bangers', cursive; background-color: #ffd700; border: 5px solid #000; letter-spacing: 1px; }
+        .style-minimal { font-family: 'Roboto Mono', monospace; background-color: #f0f0f0; border: 2px solid #333; }
+        .style-retro { font-family: 'Press Start 2P', cursive; background-color: #ff5722; color: #fff; text-shadow: 2px 2px 0 #000; font-size: 1.2rem !important; }
+
+        /* Action Buttons */
+        .action-buttons { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+        .btn {
+            flex-grow: 1; padding: 0.8rem 1.5rem; border-radius: 8px; font-size: 1rem;
+            font-weight: 700; cursor: pointer; transition: all 0.3s ease; border: none;
+        }
+        .btn-primary { background: var(--glow-color); color: var(--dark-bg); }
+        .btn-secondary { background: var(--border-color); color: var(--text-color); }
+        .btn:hover { transform: scale(1.05); }
+
+        /* --- Public Wall --- */
+        .public-wall h2 { text-align: center; font-size: 2rem; margin-bottom: 2rem; color: var(--glow-color); }
+        .wall-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .wall-stamp { border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); animation: popIn 0.5s ease; }
+        .wall-stamp img { display: block; width: 100%; height: auto; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .loader { text-align: center; grid-column: 1 / -1; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Digital Stamp Generator</h1>
+            <p>Create your own virtual stamp of belonging in the Sign ecosystem.</p>
+        </header>
+
+        <div class="stamp-creator">
+            <!-- Editor Panel -->
+            <div class="editor-panel">
+                <div class="editor-section">
+                    <label for="stamp-text-input" class="editor-title">1. Enter your name or tag</label>
+                    <input type="text" id="stamp-text-input" class="text-input" value="" maxlength="20">
+                </div>
+
+                <div class="editor-section">
+                    <h3 class="editor-title">2. Choose a Style</h3>
+                    <div id="style-selector" class="choice-grid">
+                        <div class="choice-card active" data-style="style-bold"><div class="text">Bold</div></div>
+                        <div class="choice-card" data-style="style-minimal"><div class="text">Minimal</div></div>
+                        <div class="choice-card" data-style="style-retro"><div class="text">Retro</div></div>
+                    </div>
+                </div>
+
+                <div class="editor-section">
+                    <h3 class="editor-title">3. Select a Symbol</h3>
+                    <div id="symbol-selector" class="choice-grid">
+                        <div class="choice-card active" data-symbol="✍️"><div class="symbol">✍️</div></div>
+                        <div class="choice-card" data-symbol="🔥"><div class="symbol">🔥</div></div>
+                        <div class="choice-card" data-symbol="🚀"><div class="symbol">🚀</div></div>
+                        <div class="choice-card" data-symbol="💡"><div class="symbol">💡</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel">
+                <h3 class="editor-title" style="text-align: center;">Live Preview</h3>
+                <div id="stamp-preview-area">
+                    <div id="stamp-preview" class="stamp style-bold">
+                        <div id="stamp-symbol" class="stamp-symbol">✍️</div>
+                        <div id="stamp-text" class="stamp-text">Enter Your Name</div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button id="download-btn" class="btn btn-secondary">Download Stamp</button>
+                    <button id="stamp-wall-btn" class="btn btn-primary">Stamp the Wall</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="public-wall">
+            <h2>Wall of Supporters</h2>
+            <div id="wall-grid" class="wall-grid">
+                <p class="loader">Loading stamps...</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "DEMO", authDomain: "DEMO", projectId: "DEMO" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- DOM Elements ---
+        const textInput = document.getElementById('stamp-text-input');
+        const styleSelector = document.getElementById('style-selector');
+        const symbolSelector = document.getElementById('symbol-selector');
+        const stampPreview = document.getElementById('stamp-preview');
+        const stampSymbol = document.getElementById('stamp-symbol');
+        const stampText = document.getElementById('stamp-text');
+        const downloadBtn = document.getElementById('download-btn');
+        const stampWallBtn = document.getElementById('stamp-wall-btn');
+        const wallGrid = document.getElementById('wall-grid');
+
+        let currentStyle = 'style-bold';
+        let currentSymbol = '✍️';
+
+        // --- Editor Logic ---
+        function updatePreview() {
+            stampText.textContent = textInput.value.trim() || "Your Name";
+            stampSymbol.textContent = currentSymbol;
+            stampPreview.className = `stamp ${currentStyle}`;
+        }
+
+        textInput.addEventListener('input', updatePreview);
+
+        styleSelector.addEventListener('click', (e) => {
+            const card = e.target.closest('.choice-card');
+            if (card) {
+                styleSelector.querySelector('.active').classList.remove('active');
+                card.classList.add('active');
+                currentStyle = card.dataset.style;
+                updatePreview();
+            }
+        });
+
+        symbolSelector.addEventListener('click', (e) => {
+            const card = e.target.closest('.choice-card');
+            if (card) {
+                symbolSelector.querySelector('.active').classList.remove('active');
+                card.classList.add('active');
+                currentSymbol = card.dataset.symbol;
+                updatePreview();
+            }
+        });
+        
+        // --- Action Button Logic ---
+        async function generateStampImage() {
+            const canvas = await html2canvas(stampPreview, { 
+                backgroundColor: null, 
+                scale: 2 
+            });
+            return canvas.toDataURL('image/png');
+        }
+
+        downloadBtn.addEventListener('click', async () => {
+            const dataUrl = await generateStampImage();
+            const link = document.createElement('a');
+            link.download = 'my-sign-stamp.png';
+            link.href = dataUrl;
+            link.click();
+        });
+
+        stampWallBtn.addEventListener('click', async () => {
+            stampWallBtn.disabled = true;
+            stampWallBtn.textContent = 'Stamping...';
+            try {
+                const imageData = await generateStampImage();
+                await addDoc(collection(db, `artifacts/${appId}/public/data/stamps`), {
+                    imageData: imageData,
+                    timestamp: serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Error stamping the wall: ", error);
+                alert("Could not stamp the wall. Please try again.");
+            } finally {
+                stampWallBtn.disabled = false;
+                stampWallBtn.textContent = 'Stamp the Wall';
+            }
+        });
+
+        // --- Firebase Real-time Wall ---
+        const stampsCollection = collection(db, `artifacts/${appId}/public/data/stamps`);
+        const q = query(stampsCollection, orderBy('timestamp', 'desc'));
+
+        onSnapshot(q, (snapshot) => {
+            wallGrid.innerHTML = '';
+            if (snapshot.empty) {
+                wallGrid.innerHTML = `<p class="loader">The wall is empty. Be the first to stamp it!</p>`;
+                return;
+            }
+            snapshot.forEach(doc => {
+                const stampData = doc.data();
+                const stampDiv = document.createElement('div');
+                stampDiv.className = 'wall-stamp';
+                const img = document.createElement('img');
+                img.src = stampData.imageData;
+                stampDiv.appendChild(img);
+                wallGrid.appendChild(stampDiv);
+            });
+        });
+
+        // Initial preview update
+        updatePreview();
+
+    </script>
+</body>
+</html>
+
